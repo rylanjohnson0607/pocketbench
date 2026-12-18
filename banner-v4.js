@@ -17,11 +17,17 @@ if(choice==='yes'||auto){
  frame.title='Advertisement';frame.width=160;frame.height=300;frame.style='border:0;display:block;margin:8px auto'
  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
 
- frame.src='/pocketbench/display.html'
+ frame.src='/pocketbench/display-v5.html'
  frame.setAttribute('scrolling','no')
  const id=generation
  const ready=e=>{if(e.source===frame.contentWindow&&e.data==='pb-display-ready'&&generation===id){cleanup();slot.style.minHeight='';slot.firstChild.textContent='Advertisement'}}
- const fail=setTimeout(()=>{if(id===generation){cleanup();slot.replaceChildren();slot.hidden=true}},15000)
+ const fail=setTimeout(()=>{if(id===generation){cleanup();slot.replaceChildren()
+ const link=document.createElement('a')
+ link.href=location.pathname.includes('reaction-test')?'/pocketbench/memory-match/':'/pocketbench/reaction-test/'
+ link.textContent=link.href.includes('memory-match')?'Play Memory Match ↗':'Try the reaction test ↗'
+ link.style='display:inline-block;color:inherit;text-decoration:underline;padding:12px'
+ slot.append(link)
+}},10000)
  cleanup=()=>{clearTimeout(fail);window.removeEventListener('message',ready)}
  window.addEventListener('message',ready)
  slot.textContent='Loading advertisement…'
