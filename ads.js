@@ -23,7 +23,7 @@ slot.innerHTML='<p>Allow an optional Adsterra banner? Ad providers may use cooki
 for(const [label,v] of [['Allow ads','yes'],['No thanks','no']]){
  let b=document.createElement('button');b.textContent=label;b.onclick=()=>{choice=v;try{localStorage.setItem(key,v)}catch{}render()};slot.append(b)}
 }
-prefs.onclick=()=>{choice=null;try{localStorage.removeItem(key)}catch{}render();slot.scrollIntoView({block:'nearest'})}
+prefs.onclick=()=>{choice=null;render();slot.scrollIntoView({block:'nearest'})}
 const notice=document.createElement('p')
 notice.style='font:13px/1.5 system-ui;max-width:550px;margin:16px auto'
 notice.textContent='For visitors without a saved choice, Country.is receives your IP to estimate country. US banners load by default. Adsterra and its partners may use cookies and receive your IP, browser details and page URL. '
@@ -32,9 +32,9 @@ notice.append(link);prefs.after(notice)
 if(choice||blocked)render()
 else{
  slot.hidden=true
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),3000)
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6500)
  fetch('https://api.country.is/',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctrl.signal})
- .then(r=>r.ok?r.json():{}).then(data=>{if(!generation)render(data.country==='US')})
- .catch(()=>{if(!generation)render()}).finally(()=>clearTimeout(timeout))
+ .then(r=>r.ok?r.json():{}).then(data=>{if(!generation&&data.country==='US')render(true)})
+ .catch(()=>{} ).finally(()=>clearTimeout(timeout))
 }
 })()
