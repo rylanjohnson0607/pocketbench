@@ -16,14 +16,21 @@ if(choice==='yes'||auto){
  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
  frame.srcdoc=`<!doctype html><body style="margin:0"><script>atOptions={'key':'0fe5c669ac374949417732c530f9e8f4','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/0fe5c669ac374949417732c530f9e8f4"></script>`
  const off=document.createElement('button');off.textContent='Turn off ads'
- off.onclick=()=>{choice='no';try{localStorage.setItem(key,choice)}catch{}render()}
+ off.onclick=()=>{toggle.checked=false;choice='no';try{localStorage.setItem(key,choice)}catch{}render()}
  slot.append(frame,off);return
 }
-slot.innerHTML='<p>Allow an optional Adsterra banner? Ad providers may use cookies and receive your IP address, browser data and page URL. <a style="color:inherit;text-decoration:underline" href="https://adsterra.com/privacy-policy/">Privacy policy</a></p>'
-for(const [label,v] of [['Allow ads','yes'],['No thanks','no']]){
- let b=document.createElement('button');b.textContent=label;b.onclick=()=>{choice=v;try{localStorage.setItem(key,v)}catch{}render()};slot.append(b)}
+slot.hidden=true
 }
-prefs.onclick=()=>{choice=null;render();slot.scrollIntoView({block:'nearest'})}
+const panel=document.createElement('div')
+panel.hidden=true
+const toggle=document.createElement('input')
+toggle.type='checkbox';toggle.style='width:auto;margin:8px'
+const label=document.createElement('label')
+label.append(toggle,'Adsterra banners')
+panel.append(label)
+prefs.after(panel)
+prefs.onclick=()=>{panel.hidden=!panel.hidden;toggle.checked=!slot.hidden&&!blocked;toggle.disabled=blocked}
+toggle.onchange=()=>{choice=toggle.checked?'yes':'no';try{localStorage.setItem(key,choice)}catch{}render()}
 const notice=document.createElement('p')
 notice.style='font:13px/1.5 system-ui;max-width:550px;margin:16px auto'
 notice.textContent='For visitors without a saved choice, Country.is receives your IP to estimate country. US banners load by default. Adsterra and its partners may use cookies and receive your IP, browser details and page URL. '
