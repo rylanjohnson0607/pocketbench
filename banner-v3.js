@@ -4,7 +4,9 @@ let choice
 try{choice=localStorage.getItem(key)}catch{}
 const blocked=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1'
 let generation=0
+let cleanup=()=>{}
 function render(auto=false){
+cleanup();prefs.hidden=blocked;prefs.textContent=choice==="yes"||auto?"Turn off ads":"Enable Adsterra ads"
 generation++
 slot.replaceChildren();slot.hidden=choice==='no'
 if(slot.hidden)return
@@ -14,23 +16,21 @@ if(choice==='yes'||auto){
  const frame=document.createElement('iframe')
  frame.title='Advertisement';frame.width=160;frame.height=300;frame.style='border:0;display:block;margin:8px auto'
  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
- frame.srcdoc=`<!doctype html><body style="margin:0"><script>atOptions={'key':'0fe5c669ac374949417732c530f9e8f4','format':'iframe','height':300,'width':160,'params':{}};</script><script data-cfasync="false" src="https://bauval.org/22/0fe5c669ac374949417732c530f9e8f4"></script>`
- const off=document.createElement('button');off.textContent='Turn off ads'
- off.onclick=()=>{toggle.checked=false;choice='no';try{localStorage.setItem(key,choice)}catch{}render()}
- slot.append(frame,off);return
+
+ frame.src='/pocketbench/display.html'
+ frame.setAttribute('scrolling','no')
+ const id=generation
+ const ready=e=>{if(e.source===frame.contentWindow&&e.data==='pb-display-ready'&&generation===id){cleanup();slot.style.minHeight='';slot.firstChild.textContent='Advertisement'}}
+ const fail=setTimeout(()=>{if(id===generation){cleanup();slot.replaceChildren();slot.hidden=true}},15000)
+ cleanup=()=>{clearTimeout(fail);window.removeEventListener('message',ready)}
+ window.addEventListener('message',ready)
+ slot.textContent='Loading advertisement…'
+ slot.append(frame);return
 }
 slot.hidden=true
 }
-const panel=document.createElement('div')
-panel.hidden=true
-const toggle=document.createElement('input')
-toggle.type='checkbox';toggle.style='width:auto;margin:8px'
-const label=document.createElement('label')
-label.append(toggle,'Adsterra banners')
-panel.append(label)
-prefs.after(panel)
-prefs.onclick=()=>{panel.hidden=!panel.hidden;toggle.checked=!slot.hidden&&!blocked;toggle.disabled=blocked}
-toggle.onchange=()=>{choice=toggle.checked?'yes':'no';try{localStorage.setItem(key,choice)}catch{}render()}
+prefs.textContent='Enable Adsterra ads'
+prefs.onclick=()=>{if(blocked)return;choice=prefs.textContent==='Turn off ads'?'no':'yes';try{localStorage.setItem(key,choice)}catch{}render()}
 const notice=document.createElement('p')
 notice.style='font:13px/1.5 system-ui;max-width:550px;margin:16px auto'
 notice.textContent='For visitors without a saved choice, Country.is receives your IP to estimate country. US banners load by default. Adsterra and its partners may use cookies and receive your IP, browser details and page URL. '
